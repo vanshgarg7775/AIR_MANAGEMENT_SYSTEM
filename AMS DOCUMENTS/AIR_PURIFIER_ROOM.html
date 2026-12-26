@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AIR PURIFIER ROOM</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+body{height:100%;margin:0;background:#0b1624;color:#e8eef5;font-family:"Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
+.lbl{position:fixed;left:0;top:0;font-size:12px;padding:3px 8px;background:rgba(11,22,36,.78);border:1px solid rgba(160,200,230,.3);border-radius:4px;white-space:nowrap;pointer-events:none}
+#info{position:fixed;left:16px;top:calc(14px + env(safe-area-inset-top,0px));max-width:330px;pointer-events:none}
+#info h1{font-size:18px;font-weight:600;margin:0 0 4px}
+#info p{font-size:13px;margin:0 0 8px;color:#a9bdd0;line-height:1.4}
+#bar{width:200px;height:6px;border-radius:3px;background:#24364a;overflow:hidden;margin-top:5px}
+#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#a98a63,#a9d6ee)}
+#q{font-size:14px;font-weight:600}
+#key{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));font-size:13px;display:flex;gap:16px;flex-wrap:wrap;max-width:60%;pointer-events:none}
+#key span{display:flex;align-items:center;gap:6px}
+#key i{width:10px;height:10px;border-radius:50%;display:inline-block}
+#fan{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));font:inherit;font-size:15px;font-weight:600;color:#0f2a3a;background:#a9d6ee;border:0;border-radius:8px;padding:12px 18px;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+#fan.on{background:#1b3550;color:#e8eef5;border:1px solid #4a7399;box-shadow:none}
+#fan:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#air{position:fixed;right:16px;top:calc(14px + env(safe-area-inset-top,0px));display:flex;gap:10px}
+#air .card{background:rgba(11,22,36,.72);border:1px solid rgba(160,200,230,.25);border-radius:8px;padding:8px 12px;min-width:136px}
+#air h2{font-size:12px;font-weight:600;margin:0 0 4px;color:#a9bdd0}
+#air .m{display:flex;align-items:baseline;gap:6px}
+#air .n{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+#air .u{font-size:11px;color:#a9bdd0}
+#air .cl{font-size:11px;margin:0 0 4px;color:#a9bdd0;min-height:14px}
+#wbtn{position:fixed;right:16px;bottom:calc(66px + env(safe-area-inset-bottom,0px));font:inherit;font-size:14px;color:#e8eef5;background:#1b3550;border:1px solid #4a7399;border-radius:8px;padding:9px 14px;cursor:pointer}
+#wbtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#wiring{display:none;position:fixed;left:16px;top:calc(206px + env(safe-area-inset-top,0px));width:270px;max-height:calc(100% - 300px);overflow:auto;background:rgba(11,22,36,.82);border:1px solid rgba(160,200,230,.25);border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.35}
+#wiring h2{font-size:13px;margin:0 0 6px}
+#wiring .w{display:flex;align-items:flex-start;gap:8px;margin:4px 0}
+#wiring .w i{flex:none;width:14px;height:4px;border-radius:2px;margin-top:6px}
+#wiring p{color:#a9bdd0;margin:8px 0 0}
+@media(max-width:760px){#wbtn{right:auto;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px))}#wiring{top:auto;left:16px;right:16px;width:auto;bottom:calc(138px + env(safe-area-inset-bottom,0px));max-height:34vh}}
+@media(max-width:760px){#air{top:auto;left:16px;right:16px;bottom:calc(66px + env(safe-area-inset-bottom,0px))}#air .card{flex:1;min-width:0}#key{max-width:100%;bottom:calc(76px + env(safe-area-inset-bottom,0px));display:none}}
+#spd{position:fixed;right:16px;bottom:calc(112px + env(safe-area-inset-bottom,0px));width:210px;background:rgba(11,22,36,.82);border:1px solid rgba(160,200,230,.25);border-radius:8px;padding:10px 12px;font-size:13px}
+#spd label{display:flex;justify-content:space-between}
+#sp{width:100%;accent-color:#a9d6ee}
+#ach{font-size:22px;font-weight:600}#ach small{font-size:12px;color:#a9bdd0}
+#achn{font-size:11px;color:#a9bdd0}
+@media(max-width:760px){#spd{bottom:calc(190px + env(safe-area-inset-bottom,0px))}#wiring{z-index:2}}
+</style></head>
+<body>
+<canvas id="c"></canvas>
+<div id="info"><h1>AIR PURIFIER ROOM</h1><p>Two people in a sealed room. The HEPA purifier removes particles, but not CO₂. Drag to rotate, scroll to zoom. Values are simulated.</p><div id="q">Particles removed: 0%</div><div id="bar"><i id="bi"></i></div></div>
+<div id="key"><span><i style="background:#c9a878"></i>Dust particles</span><span><i style="background:#a9d6ee"></i>Purified air</span><span><i style="background:#ff8a5c"></i>CO₂</span></div>
+<div id="air"><div class="card"><h2>Inside room</h2><div class="m"><span class="n" id="iA">138</span><span class="u">AQI</span></div><div class="cl" id="iL">Unhealthy for sensitive groups</div><div class="m"><span class="n" id="iC">1450</span><span class="u">CO₂ ppm</span></div></div></div>
+<div id="wiring"><h2>ESP32 wiring</h2>
+<div class="w"><i style="background:#e5484d"></i><span>3V3 to SCD40 VCC and OLED VCC</span></div>
+<div class="w"><i style="background:#3b4148;outline:1px solid #6b7480"></i><span>GND to all module grounds</span></div>
+<div class="w"><i style="background:#3e8ef7"></i><span>GPIO21 to SDA (SCD40 and OLED share the I2C bus)</span></div>
+<div class="w"><i style="background:#f2c744"></i><span>GPIO22 to SCL (SCD40 and OLED)</span></div>
+<div class="w"><i style="background:#46c36f"></i><span>GPIO16 (RX) from PMS5003 TX</span></div>
+<div class="w"><i style="background:#e9eef2"></i><span>GPIO17 (TX) to PMS5003 RX</span></div>
+<div class="w"><i style="background:#f08a3c"></i><span>VIN 5 V to PMS5003 VCC</span></div>
+<p>The ESP32 reads CO₂ and PM2.5 and shows them on the OLED. Check your board pinout before wiring.</p></div>
+<button id="wbtn" type="button">Show wiring</button>
+<button id="fan" type="button" aria-pressed="false">Turn on air purifier</button>
+<div id="spd"><label for="sp">Fan speed <b id="spv">100%</b></label><input id="sp" type="range" min="20" max="100" step="10" value="100"><div id="ach">0.0 <small>ACH</small></div><div id="achn"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var c=document.getElementById('c');
+var renderer=new THREE.WebGLRenderer({canvas:c,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+var scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1624);
+scene.fog=new THREE.FogExp2(0x0b1624,0.008);
+var camera=new THREE.PerspectiveCamera(45,1,0.1,300);
+scene.add(new THREE.AmbientLight(0xffffff,0.6));
+var sun=new THREE.DirectionalLight(0xffffff,0.8);sun.position.set(6,12,8);scene.add(sun);
+var glowL=new THREE.PointLight(0xcfe6f5,0,16);glowL.position.set(0,2.6,0);scene.add(glowL);
+function mat(col,o){return new THREE.MeshStandardMaterial(Object.assign({color:col,roughness:0.75},o||{}));}
+function box(w,h,d,x,y,z,m){var b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);scene.add(b);return b;}
+function V(x,y,z){return new THREE.Vector3(x,y,z);}
+function rnd(a,b){return a+Math.random()*(b-a);}
+function ss(a,b,x){var t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);}
+
+/* room shell, sealed */
+box(60,0.1,40,-14,-0.25,0,mat(0x211d1a));
+box(8,0.2,8,0,-0.1,0,mat(0xe9e0d0));
+box(8,4,0.2,0,2,-4.1,mat(0x587a98));
+box(0.2,4,8,-4.1,2,0,mat(0x456884));
+var glass=mat(0x9fc4e6,{transparent:true,opacity:0.1,depthWrite:false,side:THREE.DoubleSide,roughness:0.2});
+[box(0.2,4,8,4.1,2,0,glass),box(8.4,4,0.2,0,2,4.1,glass),box(8.4,0.2,8.4,0,4.1,0,glass)].forEach(function(g){g.renderOrder=3;});
+var edges=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(8.2,4.2,8.2)),new THREE.LineBasicMaterial({color:0xa9d0f0,transparent:true,opacity:0.65}));
+edges.position.set(0,2,0);scene.add(edges);
+
+/* furniture */
+var wood=mat(0x8a6a4a),sofa=mat(0x9a4f4f);
+box(2.4,0.5,1,2,0.25,2.4,sofa);box(2.4,0.6,0.2,2,0.8,2.9,sofa);
+box(0.9,0.5,0.9,-1.2,0.25,2.6,wood);
+box(1.6,0.08,1,-1,0.7,-1.5,wood);
+[[-1.7,-1.9],[-0.3,-1.9],[-1.7,-1.1],[-0.3,-1.1]].forEach(function(p){box(0.08,0.7,0.08,p[0],0.35,p[1],wood);});
+var plant=new THREE.Mesh(new THREE.SphereGeometry(0.45,14,10),mat(0x3f8f5a));plant.position.set(-3.2,1.05,-3.2);scene.add(plant);
+box(0.5,0.6,0.5,-3.2,0.3,-3.2,mat(0xb9825a));
+
+/* ---------- ESP32 controller panel on the back wall ---------- */
+var G=V(-0.55,1.85,-3.95),ctrl=new THREE.Group(),wiringOn=false;
+ctrl.position.copy(G);scene.add(ctrl);
+function cb(w,h,d,x,y,z,m){var b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);ctrl.add(b);return b;}
+function lab(text,w,h,px,col,align){var cv=document.createElement('canvas');cv.width=Math.round(w*500);cv.height=Math.round(h*500);var g=cv.getContext('2d');g.fillStyle=col;g.font='600 '+Math.round(px*500)+'px Segoe UI,Arial,sans-serif';g.textBaseline='middle';g.textAlign=align||'center';var ls=text.split('\n'),lh=cv.height/ls.length;ls.forEach(function(t,i){g.fillText(t,align==='left'?3:align==='right'?cv.width-3:cv.width/2,lh*(i+0.5));});var tx=new THREE.CanvasTexture(cv);tx.anisotropy=4;return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));}
+function put(m,x,y,z,par){m.position.set(x,y,z);(par||ctrl).add(m);return m;}
+var cSil=mat(0xc9d1d8,{metalness:0.7,roughness:0.35}),cGold=mat(0xd9b862,{metalness:0.8,roughness:0.3}),cBlk=mat(0x101418,{roughness:0.5});
+cb(4.5,2.0,0.06,0,0,0,mat(0x1c252e));cb(4.58,2.08,0.03,0,0,-0.02,mat(0x33444f));
+[[-2.05,0.9],[2.05,0.9],[-2.05,-0.9],[2.05,-0.9]].forEach(function(p){var sc=new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.055,0.03,14),cSil);sc.rotation.x=Math.PI/2;sc.position.set(p[0],p[1],0.045);ctrl.add(sc);});
+/* ESP32 DevKit */
+var ESX=-1.55,ESY=-0.05;
+cb(0.62,1.5,0.04,ESX,ESY,0.05,mat(0x13223a,{roughness:0.45}));
+cb(0.42,0.5,0.07,ESX,ESY+0.4,0.105,cSil);
+put(lab('ESP-WROOM\n32',0.4,0.2,0.07,'#4a5560'),ESX,ESY+0.4,0.145);
+for(var q=0;q<3;q++)cb(0.3,0.018,0.012,ESX,ESY+0.675+q*0.03,0.07,cGold);
+cb(0.2,0.12,0.08,ESX,ESY-0.71,0.1,cSil);
+cb(0.12,0.12,0.03,ESX-0.13,ESY-0.3,0.08,cBlk);cb(0.1,0.1,0.03,ESX+0.12,ESY-0.32,0.08,cBlk);
+cb(0.09,0.07,0.05,ESX-0.2,ESY-0.6,0.09,mat(0x2a2a2a));cb(0.09,0.07,0.05,ESX+0.2,ESY-0.6,0.09,mat(0x2a2a2a));
+var espLed=put(new THREE.Mesh(new THREE.SphereGeometry(0.025,10,8),mat(0x0a1a2a,{emissive:0x4fa8ff,emissiveIntensity:0.8})),ESX+0.08,ESY-0.47,0.09);
+put(lab('ESP32\nDevKit',0.4,0.22,0.075,'#9fb3c8'),ESX,-0.12,0.075);
+for(var r=0;r<15;r++){var pyv=0.55-0.08*r;cb(0.04,0.04,0.1,ESX-0.27,pyv,0.11,cGold);cb(0.04,0.04,0.1,ESX+0.27,pyv,0.11,cGold);}
+['3V3','GND','GPIO21','GPIO22','GPIO16','GPIO17','','VIN 5V','GND'].forEach(function(n,i){put(lab(n,0.26,0.07,0.05,'#cfe0ee','left'),ESX+0.46,0.55-0.08*i,0.036);});
+/* SCD40 CO2 sensor */
+var SCX=-0.25,SCY=0.58;
+cb(0.66,0.5,0.03,SCX,SCY,0.05,mat(0x1d4f91));
+cb(0.22,0.22,0.08,SCX+0.1,SCY,0.105,cSil);cb(0.12,0.12,0.012,SCX+0.1,SCY,0.149,cBlk);
+put(lab('SCD40  CO₂',0.5,0.1,0.06,'#e8eef5'),SCX+0.02,SCY-0.2,0.068);
+[0.15,0.05,-0.05,-0.15].forEach(function(o,i){cb(0.04,0.04,0.1,SCX-0.28,SCY+o,0.1,cGold);put(lab(['VCC','GND','SCL','SDA'][i],0.16,0.07,0.05,'#e8eef5','left'),SCX-0.18,SCY+o,0.068);});
+/* PMS5003 PM2.5 sensor */
+var PMX=0.8,PMY=0.55;
+cb(0.95,0.6,0.32,PMX,PMY,0.19,mat(0xaab3bb,{metalness:0.6,roughness:0.4}));
+cb(0.52,0.3,0.01,PMX+0.08,PMY-0.02,0.355,cBlk);
+put(lab('PMS5003\nPM2.5',0.5,0.3,0.075,'#e8eef5'),PMX+0.08,PMY-0.02,0.362);
+cb(0.3,0.04,0.012,PMX-0.12,PMY+0.22,0.355,cBlk);
+cb(0.06,0.34,0.1,PMX-0.5,PMY,0.17,mat(0x222a30));
+['VCC','GND','TX','RX'].forEach(function(n,i){put(lab(n,0.16,0.07,0.05,'#cfe0ee','right'),0.14,0.67-0.08*i,0.036);});
+/* OLED display, live readout */
+var OLX=0.95,OLY=-0.62;
+cb(0.8,0.55,0.03,OLX,OLY,0.05,mat(0x1a1d2e));
+cb(0.6,0.36,0.02,OLX+0.1,OLY+0.02,0.075,cBlk);
+var oc2=document.createElement('canvas');oc2.width=192;oc2.height=104;var ox2=oc2.getContext('2d'),oledTex=new THREE.CanvasTexture(oc2);
+function drawOled(a,co){ox2.fillStyle='#050a0f';ox2.fillRect(0,0,192,104);ox2.fillStyle='#8fd0f0';ox2.font='600 13px monospace';ox2.fillText('AIR MONITOR',8,16);ox2.font='700 30px monospace';ox2.fillText('AQI '+a,8,50);ox2.font='600 18px monospace';ox2.fillText('CO2 '+co+' ppm',8,76);ox2.fillStyle=fanOn?'#9fe0b4':'#e8b88a';ox2.fillText('FAN '+(fanOn?'ON':'OFF'),8,98);oledTex.needsUpdate=true;}
+drawOled(138,1450);
+put(new THREE.Mesh(new THREE.PlaneGeometry(0.54,0.3),new THREE.MeshBasicMaterial({map:oledTex})),OLX+0.1,OLY+0.02,0.087);
+[0.15,0.05,-0.05,-0.15].forEach(function(o){cb(0.04,0.04,0.1,OLX-0.38,OLY+o,0.1,cGold);});
+put(lab('SSD1306 OLED',0.6,0.08,0.06,'#e8eef5'),OLX,OLY-0.24,0.068);
+/* signal wires (jumper style) */
+function wire(col,r,x,y,lift){var S=V(ESX+0.27,0.55-0.08*r,0.17),E=V(x,y,0.165),dx=E.x-S.x,dy=E.y-S.y;var cv3=new THREE.CatmullRomCurve3([S,V(S.x+dx*0.12,S.y+dy*0.12,0.17+lift*0.7),V(S.x+dx*0.5,S.y+dy*0.5,0.17+lift),V(E.x-dx*0.12,E.y-dy*0.12,0.165+lift*0.7),E]);ctrl.add(new THREE.Mesh(new THREE.TubeGeometry(cv3,40,0.014,6,false),mat(col,{roughness:0.45})));cb(0.055,0.055,0.07,S.x,S.y,0.165,mat(col));cb(0.055,0.055,0.07,E.x,E.y,0.165,mat(col));}
+var WRED=0xe5484d,WGRY=0x3b4148,WBLU=0x3e8ef7,WYEL=0xf2c744,WGRN=0x46c36f,WWHT=0xe9eef2,WORG=0xf08a3c,WPUR=0xa56cf0;
+wire(WRED,0,-0.53,0.73,0.16);wire(WRED,0,0.57,-0.47,0.30);
+wire(WGRY,1,-0.53,0.63,0.22);wire(WGRY,1,0.57,-0.57,0.36);
+wire(WBLU,2,-0.53,0.43,0.28);wire(WBLU,2,0.57,-0.77,0.42);
+wire(WYEL,3,-0.53,0.53,0.34);wire(WYEL,3,0.57,-0.67,0.48);
+wire(WGRN,4,0.26,0.51,0.20);wire(WWHT,5,0.26,0.43,0.26);
+wire(WORG,7,0.26,0.67,0.40);wire(WGRY,8,0.26,0.59,0.46);
+var OUTLET=V(0.6,1.5,0.4);
+/* labels */
+var labels=[];
+function label(t,p){var e=document.createElement('div');e.className='lbl';e.textContent=t;document.body.appendChild(e);labels.push({e:e,p:p});}
+label('ESP32 controller',V(-0.55,3.1,-3.85));label('Air purifier, round HEPA filter',V(0.6,2.0,0.4));
+
+/* two people breathing out CO2 */
+var puffs=[];
+function person(x,z,y0,face,name){
+  var g=new THREE.Group();g.position.set(x,y0,z);g.rotation.y=face;scene.add(g);
+  var skin=mat(0xd9a27a),shirt=mat(name==='Person 1'?0x3f7fbf:0xd0a23c),leg=mat(0x2c3440);
+  function part(geo,m,px,py,pz){var p=new THREE.Mesh(geo,m);p.position.set(px,py,pz);g.add(p);}
+  part(new THREE.CylinderGeometry(0.23,0.28,0.8,14),shirt,0,0.9,0);
+  part(new THREE.SphereGeometry(0.22,16,12),skin,0,1.55,0);
+  [-0.14,0.14].forEach(function(o){part(new THREE.BoxGeometry(0.18,0.18,0.55),leg,o,0.5,0.25);part(new THREE.BoxGeometry(0.17,0.5,0.17),leg,o,0.25,0.5);part(new THREE.BoxGeometry(0.11,0.65,0.13),shirt,o*2.4,0.92,0.04);});
+  var mouth=V(x+Math.sin(face)*0.25,y0+1.5,z+Math.cos(face)*0.25);
+  for(var i=0;i<14;i++){var p=new THREE.Mesh(new THREE.SphereGeometry(0.09,8,6),new THREE.MeshBasicMaterial({color:0xff8a5c,transparent:true,opacity:0,depthWrite:false}));p.renderOrder=6;scene.add(p);puffs.push({m:p,o:mouth,f:face,t:i/14,s:i});}
+  label(name+': CO₂',V(x,y0+2.05,z));
+}
+person(1.6,2.35,0,Math.PI,'Person 1');
+person(-1,-0.55,0,Math.PI,'Person 2');
+/* CO2 cloud that fills the room */
+var hcv=document.createElement('canvas');hcv.width=hcv.height=64;var hx=hcv.getContext('2d'),hg=hx.createRadialGradient(32,32,0,32,32,32);
+hg.addColorStop(0,'rgba(255,255,255,1)');hg.addColorStop(1,'rgba(255,255,255,0)');hx.fillStyle=hg;hx.fillRect(0,0,64,64);
+var hp=new Float32Array(900*3);for(var n=0;n<900;n++){hp[n*3]=rnd(-3.6,3.6);hp[n*3+1]=rnd(0.3,3.6);hp[n*3+2]=rnd(-3.6,3.6);}
+var hgeo=new THREE.BufferGeometry();hgeo.setAttribute('position',new THREE.BufferAttribute(hp,3));
+var hm=new THREE.PointsMaterial({map:new THREE.CanvasTexture(hcv),color:0xff8a5c,size:1.2,transparent:true,opacity:0,depthWrite:false});
+var haze=new THREE.Points(hgeo,hm);haze.renderOrder=6;scene.add(haze);
+var fill=1;
+var speed=1,iaq=138,ico=1450,sp=document.getElementById('sp');
+sp.addEventListener('input',function(){speed=sp.value/100;document.getElementById('spv').textContent=sp.value+'%';});
+
+/* air purifier */
+function cyl(rt,rb,h,y,m){var c3=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,32),m);c3.position.set(0.6,y,0.4);scene.add(c3);return c3;}
+cyl(0.55,0.58,0.25,0.125,mat(0xe8eef2));cyl(0.5,0.5,0.9,0.7,mat(0x3a4652));
+for(var h1=0;h1<8;h1++)cyl(0.53,0.53,0.03,0.33+h1*0.11,mat(0xcbd5dd));
+cyl(0.56,0.56,0.28,1.29,mat(0xe8eef2));cyl(0.36,0.36,0.04,1.45,mat(0x222a30));
+var ring=mat(0x2a5566,{emissive:0x000000});cyl(0.46,0.46,0.05,1.44,ring);
+function cloud(n,col,size){var p=new Float32Array(n*3);for(var i=0;i<n*3;i+=3){p[i]=rnd(-3.8,3.8);p[i+1]=rnd(0.2,3.8);p[i+2]=rnd(-3.8,3.8);}
+  var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));
+  var o=new THREE.Points(g,new THREE.PointsMaterial({map:hm.map,color:col,size:size,transparent:true,opacity:0.8,depthWrite:false}));scene.add(o);return o;}
+var dust=cloud(500,0xc9a878,0.14);
+var clean=[];for(var c4=0;c4<24;c4++){var cm=new THREE.Mesh(new THREE.SphereGeometry(0.06,8,6),new THREE.MeshBasicMaterial({color:0xa9d6ee,transparent:true,opacity:0,depthWrite:false}));scene.add(cm);clean.push(cm);}
+
+/* controls */
+var az=0.7,pol=1.05,zoom=1,zoomS=1,tgt=V(0,1.6,0),auto=true;
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var drag=false,lx=0,ly=0;
+c.addEventListener('pointerdown',function(e){drag=true;auto=false;az=curAz;lx=e.clientX;ly=e.clientY;c.setPointerCapture(e.pointerId);});
+c.addEventListener('pointermove',function(e){if(!drag)return;az-=(e.clientX-lx)*0.007;pol=Math.max(0.3,Math.min(1.5,pol-(e.clientY-ly)*0.007));lx=e.clientX;ly=e.clientY;});
+c.addEventListener('pointerup',function(){drag=false;});
+c.addEventListener('wheel',function(e){e.preventDefault();zoom=Math.max(0.12,Math.min(1.5,zoom*(1+e.deltaY*0.001)));},{passive:false});
+var fanOn=false,fan=0,fanSpeed=0,front=0,acc=0,tickAcc=0,curAz=0.7;
+var btn=document.getElementById('fan'),qEl=document.getElementById('q'),bi=document.getElementById('bi');
+btn.addEventListener('click',function(){fanOn=!fanOn;btn.textContent=fanOn?'Turn off air purifier':'Turn on air purifier';btn.classList.toggle('on',fanOn);btn.setAttribute('aria-pressed',fanOn);ring.emissive.setHex(fanOn?0x3fa9d0:0);});
+function resize(){var w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+var tgtGoal=tgt.clone(),wbtn=document.getElementById('wbtn'),wir=document.getElementById('wiring');
+wbtn.addEventListener('click',function(){wiringOn=!wiringOn;wbtn.textContent=wiringOn?'Hide wiring':'Show wiring';wir.style.display=wiringOn?'block':'none';
+  if(wiringOn){tgtGoal.set(G.x+0.1,G.y-0.05,G.z+0.2);zoom=camera.aspect<1?0.36:0.22;az=0.25;pol=1.3;auto=false;}else{tgtGoal.set(0,1.6,0);zoom=1;pol=1.05;auto=true;}});
+var samples=[];for(var sm=0;sm<400;sm++)samples.push(V(rnd(-3.9,3.9),rnd(0.1,3.9),rnd(-3.9,3.9)));
+
+function cat(a){return a<=50?['Good','#a6dcb8']:a<=100?['Moderate','#eadf9a']:a<=150?['Unhealthy for sensitive groups','#f0c08a']:a<=200?['Unhealthy','#eca596']:['Very unhealthy','#cfa8de'];}
+function $(id){return document.getElementById(id);}
+function setAqi(n,l,a){var k=cat(a);$(n).textContent=a;$(n).style.color=k[1];$(l).textContent=k[0];}
+var clock=new THREE.Clock(),T0=0,qt=0;
+function frame(){
+  var dt=Math.min(clock.getDelta(),0.05)*(reduce?0.4:1);T0+=dt;
+  zoomS+=(zoom-zoomS)*Math.min(1,dt*6);
+  tgt.lerp(tgtGoal,Math.min(1,dt*3));
+  curAz=(auto&&!reduce)?0.7+Math.sin(T0*0.15)*0.3:az;
+  var dist=(camera.aspect<1?34:21)*zoomS;
+  camera.position.set(tgt.x+dist*Math.sin(pol)*Math.sin(curAz),tgt.y+dist*Math.cos(pol),tgt.z+dist*Math.sin(pol)*Math.cos(curAz));
+  camera.lookAt(tgt);
+
+  fan+=((fanOn?1:0)-fan)*Math.min(1,dt*2.5);
+  espLed.material.emissiveIntensity=0.3+0.7*(0.5+0.5*Math.sin(T0*6));
+  /* purifier removes particles only; CO2 keeps rising. 1 s = 1 min */
+  var ach=fanOn?200*speed*60/1440:0,h=dt/60;
+  ico=Math.min(3000,ico+884*h);iaq+=-ach*(iaq-14)*h;
+  puffs.forEach(function(q){q.t=(q.t+dt*0.25)%1;var t=q.t;
+    q.m.position.set(q.o.x+Math.sin(q.f)*t*0.8+Math.sin(q.s*7+T0)*0.25*t,q.o.y+t*1.1,q.o.z+Math.cos(q.f)*t*0.8+Math.cos(q.s*5+T0)*0.25*t);
+    q.m.scale.setScalar(0.5+t*1.8);q.m.material.opacity=0.55*(1-t)*Math.min(1,t*8);});
+  hm.opacity=0.06*Math.min(1.5,(ico-436)/1014)*(wiringOn?0.3:1);haze.position.set(Math.sin(T0*0.4)*0.15,Math.sin(T0*0.6)*0.1,Math.cos(T0*0.35)*0.15);
+  dust.material.opacity=0.8*Math.max(0,(iaq-14)/124);dust.position.y=Math.sin(T0*0.5)*0.1;
+  clean.forEach(function(m,i){var t=(T0*0.5*speed+i/24)%1,a=i*2.4;m.position.set(0.6+Math.cos(a)*(0.2+t),1.5+t*1.4,0.4+Math.sin(a)*(0.2+t));m.material.opacity=0.7*fan*(1-t);});
+  qt+=dt;
+  if(qt>0.2){qt=0;var done=Math.max(0,Math.min(1,(138-iaq)/124));
+    qEl.textContent='Particles removed: '+Math.round(done*100)+'%';bi.style.width=(done*100)+'%';
+    var ia=Math.round(iaq),ic=Math.round(ico);
+    $('ach').innerHTML=ach.toFixed(1)+' <small>ACH (particle cleaning)</small>';$('achn').textContent=Math.round(fanOn?200*speed:0)+' CFM in a 12 × 12 × 10 ft room';
+    setAqi('iA','iL',ia);$('iC').textContent=ic;$('iC').style.color=ic>1000?'#eca596':ic>800?'#eadf9a':'#a6dcb8';drawOled(ia,ic);}
+  labels.forEach(function(l){
+    var v=l.p.clone().project(camera);
+    if(v.z>1){l.e.style.display='none';return;}
+    l.e.style.display='block';
+    l.e.style.transform='translate('+((v.x*0.5+0.5)*innerWidth)+'px,'+((-v.y*0.5+0.5)*innerHeight)+'px) translate(-50%,-100%)';
+  });
+  renderer.render(scene,camera);
+  requestAnimationFrame(frame);
+}
+frame();
+})();
+</script>
+</body></html>
